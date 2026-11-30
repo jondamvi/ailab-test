@@ -14,6 +14,19 @@ cd ~/cd14715-claude-code-classroom/project/starter && npm run build && npm test 
 
 npm run dev -- udacity cd14715-simple-todo-app 1
 
+---------------------------
+
+1. Check that all three subagents ran in PR #1:
+
+python -c "import json; print(json.load(open('reports/udacity-cd14715-simple-todo-app-pr-1.json'))['metadata']['agentVersions'])"
+
+
+2. Run PRs 2 and 3, then the final check (about $2 in total):
+
+npm run dev -- udacity cd14715-simple-todo-app 2 && npm run dev -- udacity cd14715-simple-todo-app 3 && npm test 2>&1 | tail -4 && ls reports
+
+
+
 
 
 
