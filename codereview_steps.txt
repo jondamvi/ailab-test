@@ -1,20 +1,22 @@
-3. Create .env:
-
-cd ~/cd14715-claude-code-classroom/project/starter && cp .env.example .env && grep -E '^(ANTHROPIC_MODEL|PROJECT_ROOT)' .env
 
 
-4. Build and test:
+2. Deploy v2 and pre-download both MCP servers. Replace RAW_URL_V2 with the Raw URL of the new file:
 
-npm run build && npm test 2>&1 | tail -6
+cd ~ && rm -rf ~/cr_package && curl -fL -o cr_package_v2.zip "RAW_URL_V2" && python -m zipfile -t cr_package_v2.zip && python -m zipfile -e cr_package_v2.zip . && bash ~/cr_package/deploy.sh && time (npx -y @modelcontextprotocol/server-github@2025.4.8 </dev/null; npx -y @eslint/mcp@0.3.17 </dev/null)
 
 
-5. First live review, PR #1 alone. This is capped at $3.
+3. Build and test:
+
+cd ~/cd14715-claude-code-classroom/project/starter && npm run build && npm test 2>&1 | tail -6
+
+
+4. Rerun PR #1:
 
 npm run dev -- udacity cd14715-simple-todo-app 1
 
 
-6. PRs 2 and 3, then the final check:
 
-npm run dev -- udacity cd14715-simple-todo-app 2 && npm run dev -- udacity cd14715-simple-todo-app 3 && npm test 2>&1 | tail -4 && ls reports
+
+
 
 
