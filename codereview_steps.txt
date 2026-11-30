@@ -1,0 +1,20 @@
+3. Create .env:
+
+cd ~/cd14715-claude-code-classroom/project/starter && cp .env.example .env && grep -E '^(ANTHROPIC_MODEL|PROJECT_ROOT)' .env
+
+
+4. Build and test:
+
+npm run build && npm test 2>&1 | tail -6
+
+
+5. First live review, PR #1 alone. This is capped at $3.
+
+npm run dev -- udacity cd14715-simple-todo-app 1
+
+
+6. PRs 2 and 3, then the final check:
+
+npm run dev -- udacity cd14715-simple-todo-app 2 && npm run dev -- udacity cd14715-simple-todo-app 3 && npm test 2>&1 | tail -4 && ls reports
+
+
