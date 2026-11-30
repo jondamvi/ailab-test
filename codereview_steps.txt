@@ -30,6 +30,56 @@ npm run dev -- udacity cd14715-simple-todo-app 2 && npm run dev -- udacity cd147
 
 cd ~/cd14715-claude-code-classroom/project/starter && npm run build >/dev/null && echo BUILD_OK && npm test 2>&1 | grep -E 'Tests ' && ls reports | wc -l && ! grep -rnE 'sk-ant-[A-Za-z0-9_-]{10}|ghp_[A-Za-z0-9]{20}' src tests .claude reports && echo NO_SECRETS
 
+---------------------------
+
+# V3:
+
+# 1. Rebuild
+
+cd ~ && rm -rf ~/cr_package && curl -fL -o cr_package_v3.zip "RAW_URL_V3" && python -m zipfile -t cr_package_v3.zip && python -m zipfile -e cr_package_v3.zip . && bash ~/cr_package/deploy.sh && cd ~/cd14715-claude-code-classroom/project/starter && npm run build && npm test 2>&1 | tail -4
+
+# 2. Zip
+
+python - <<'EOF'
+import os, zipfile
+root = os.path.expanduser('~/cd14715-claude-code-classroom/project/starter')
+out = os.path.expanduser('~/code-review-orchestrator.zip')
+skip_dirs = {'node_modules', 'dist', 'logs', 'coverage', '.git'}
+skip_files = {'.env'}
+required = ['src/config/mcp.config.ts', 'src/agents/code-quality-analyzer.ts', 'src/agents/test-coverage-analyzer.ts',
+            'src/agents/refactoring-suggester.ts', 'src/prompts/orchestrator.prompt.ts',
+            'src/prompts/code-quality-analyzer.prompt.ts', 'src/prompts/test-coverage-analyzer.prompt.ts',
+            'src/prompts/refactoring-suggester.prompt.ts', 'src/orchestrator.ts', 'src/main.ts',
+            'src/utils/error-handler.ts', 'src/utils/rate-limiter.ts', 'tests/orchestrator.test.ts'] + [
+            f'reports/udacity-cd14715-simple-todo-app-pr-{n}.{e}' for n in (1, 2, 3) for e in ('json', 'md', 'html')]
+names = []
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+    for d, dirs, files in os.walk(root):
+        dirs[:] = sorted(x for x in dirs if x not in skip_dirs)
+        for f in sorted(files):
+            if f in skip_files:
+                continue
+            rel = os.path.relpath(os.path.join(d, f), root)
+            z.write(os.path.join(d, f), rel)
+            names.append(rel)
+missing = [r for r in required if r not in names]
+print(f'{out}: {len(names)} files, {os.path.getsize(out) // 1024} KB')
+print('top level:', sorted({n.split("/")[0] for n in names}))
+print('MISSING:', missing if missing else 'none')
+EOF
+
+
+
+# 3. Validate Zip
+
+python - <<'EOF'
+import os, zipfile
+secrets = {k: os.environ[k] for k in ('ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'GITHUB_TOKEN') if os.environ.get(k)}
+z = zipfile.ZipFile(os.path.expanduser('~/code-review-orchestrator.zip'))
+hits = [(n, k) for n in z.namelist() for k, v in secrets.items() if v.encode() in z.read(n)]
+print('checked:', ', '.join(secrets), '| .env in zip:', '.env' in z.namelist())
+print('LEAKS:', hits if hits else 'none')
+EOF
 
 
 
